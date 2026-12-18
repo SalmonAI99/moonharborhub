@@ -1,0 +1,4 @@
+name = "ProgramBench"
+description = "Rebuild real-world CLI programs from scratch, constrained to MoonBit."
+homepage = "https://github.com/facebookresearch/ProgramBench"
+task_count = 200

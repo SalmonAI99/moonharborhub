@@ -1,0 +1,21 @@
+name: notify-hub
+on:
+  push:
+    branches: [main]
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch Hub rebuild
+        env:
+          TOKEN: ${{ secrets.HUB_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "HUB_DISPATCH_TOKEN is not set; skipping Hub rebuild notice."
+            exit 0
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/SalmonAI99/moonharborhub/dispatches \
+            -d '{"event_type":"submissions-updated"}'

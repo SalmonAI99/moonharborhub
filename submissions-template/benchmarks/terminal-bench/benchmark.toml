@@ -1,0 +1,4 @@
+name = "Terminal-Bench 4.1.1"
+description = "Hands-on terminal tasks run in containers, verified by task-specific checks."
+homepage = "https://www.tbench.ai"
+task_count = 66

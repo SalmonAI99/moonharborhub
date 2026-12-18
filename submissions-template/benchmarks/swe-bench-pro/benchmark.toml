@@ -1,0 +1,4 @@
+name = "SWE-bench Pro"
+description = "Long-horizon issue-fixing tasks drawn from real repositories, graded by running each project's tests."
+homepage = "https://github.com/scaleapi/SWE-bench_Pro-os"
+task_count = 731

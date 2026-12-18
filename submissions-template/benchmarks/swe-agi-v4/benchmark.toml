@@ -1,0 +1,4 @@
+name = "SWE-AGI v4"
+description = "Specification-driven software engineering tasks in MoonBit: agents implement libraries from a spec and are scored by hidden tests."
+homepage = "https://github.com/moonbitlang/SWE-AGI"
+task_count = 22

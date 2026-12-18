@@ -1,0 +1,4 @@
+name = "SWE-bench MBT"
+description = "Issue-fixing tasks built from real MoonBit pull requests, split by cutoff date so models are tested on unseen changes."
+homepage = ""
+task_count = 30
