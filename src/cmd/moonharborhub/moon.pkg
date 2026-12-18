@@ -1,0 +1,12 @@
+import {
+  "moonharborhub/check",
+  "moonharborhub/load",
+  "moonharborhub/pages",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/http",
+  "moonbitlang/async/process",
+  "moonbitlang/async/socket",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
