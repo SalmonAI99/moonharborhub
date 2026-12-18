@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonharborhub/load"
+
+import {
+  "moonharborhub/model",
+}
+
+// Values
+pub async fn load_site(String, String) -> @model.Site
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

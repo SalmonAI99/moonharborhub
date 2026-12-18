@@ -1,0 +1,22 @@
+///|
+async test "load fixture" {
+  let site = @load.load_site("testdata/submissions", "testdata/blog")
+  assert_eq(site.benchmarks.length(), 2)
+  assert_eq(site.benchmarks[0].id, "swe-agi-v4")
+  assert_eq(site.runs.length(), 2)
+  assert_eq(site.runs[0].id, "1797342012302-eab2-openseek")
+  assert_eq(site.runs[0].trials.length(), 2)
+  assert_eq(site.runs[0].trials[1].tests.length(), 2)
+  assert_eq(site.runs[0].trials[0].instruction, "Fix the git repo.")
+  assert_eq(site.runs[1].trials.length(), 1)
+  assert_eq(site.agents.length(), 2)
+  let ghost = site.agents.iter().find_first(a => a.id == "ghostagent").unwrap()
+  assert_eq(ghost.stub, true)
+  let os = site.agents.iter().find_first(a => a.id == "openseek").unwrap()
+  assert_eq(os.stub, false)
+  assert_eq(os.name, "OpenSeek")
+  assert_eq(site.posts.length(), 1)
+  assert_eq(site.posts[0].slug, "2026-12-17-hello")
+  let none = @load.load_site("testdata/submissions", "testdata/nope")
+  assert_eq(none.posts.length(), 0)
+}

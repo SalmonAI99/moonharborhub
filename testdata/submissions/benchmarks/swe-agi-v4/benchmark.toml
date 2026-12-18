@@ -1,0 +1,4 @@
+name = "SWE-AGI v4"
+description = "Implement MoonBit libraries from specifications."
+homepage = "https://example.com/swe-agi"
+task_count = 22

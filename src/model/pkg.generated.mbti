@@ -1,0 +1,104 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonharborhub/model"
+
+// Values
+pub fn split_front_matter(String) -> (Map[String, String], String)
+
+// Errors
+
+// Types and methods
+pub(all) struct Agent {
+  id : String
+  name : String
+  homepage : String
+  repo : String
+  intro_md : String
+  stub : Bool
+}
+pub fn Agent::parse(String, String) -> Self
+
+pub(all) struct Benchmark {
+  id : String
+  name : String
+  description : String
+  homepage : String
+  task_count : Int32
+}
+pub fn Benchmark::parse(String, String) -> Self raise
+
+pub(all) struct Post {
+  slug : String
+  title : String
+  date : String
+  summary : String
+  body_md : String
+}
+pub fn Post::parse(String, String) -> Self
+
+pub(all) struct Run {
+  id : String
+  benchmark : String
+  agent : String
+  agent_name : String
+  agent_version : String
+  agent_image : String
+  model : String
+  created_ms : Int64
+  job : String
+  tasks : Array[String]
+  config : RunConfig
+  trajectories : TrajectoryRef?
+  trials : Array[Trial]
+}
+pub fn Run::is_partial(Self, Benchmark) -> Bool
+pub fn Run::parse(String, Array[Trial]) -> Self raise
+pub fn Run::pass_rate(Self) -> Double
+
+pub(all) struct RunConfig {
+  samples : Int32
+  steps : Int32
+  timeout : Int32
+  network : Bool
+  inference_only : Bool
+  concurrency : Int32
+  forward : Array[String]
+  dataset : String
+}
+
+pub(all) struct Site {
+  benchmarks : Array[Benchmark]
+  agents : Array[Agent]
+  runs : Array[Run]
+  posts : Array[Post]
+}
+
+pub(all) struct TestCase {
+  suite : String
+  name : String
+  status : String
+  message : String
+}
+
+pub(all) struct TrajectoryRef {
+  dataset : String
+  revision : String
+  trials : Array[String]
+}
+
+pub(all) struct Trial {
+  id : String
+  task : String
+  reason : String
+  steps : Int32
+  passed : Bool
+  reward : Double
+  elapsed_ms : Int64
+  error : String
+  tests : Array[TestCase]
+  instruction : String
+}
+pub fn Trial::parse(String, String?, String?) -> Self raise
+
+// Type aliases
+
+// Traits

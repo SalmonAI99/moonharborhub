@@ -1,0 +1,4 @@
+name = "Terminal-Bench"
+description = "Terminal tasks in containers."
+homepage = "https://example.com/terminal-bench"
+task_count = 66

@@ -1,0 +1,1 @@
+{"version":1,"tests":[{"suite":"s.mbt","name":"ok","status":"passed","message":""},{"suite":"s.mbt","name":"bad","status":"failed","message":"boom"}]}
