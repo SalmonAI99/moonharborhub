@@ -1,5 +1,5 @@
 ///|
-fn str_of(j : Json, key : String, default? : String = "") -> String {
+fn str_of(j : Json, key : String, default~ : String = "") -> String {
   match j {
     Object(o) =>
       match o.get(key) {
@@ -46,9 +46,11 @@ fn field(j : Json, key : String) -> Json {
 fn strings_of(j : Json, key : String) -> Array[String] {
   match field(j, key) {
     Array(a) =>
-      a.filter_map(x => match x {
-        String(s) => Some(s)
-        _ => None
+      a.filter_map(x => {
+        match x {
+          String(s) => Some(s)
+          _ => None
+        }
       })
     _ => []
   }
@@ -58,7 +60,7 @@ fn strings_of(j : Json, key : String) -> Array[String] {
 fn int64_of(j : Json, key : String) -> Int64 {
   match field(j, key) {
     Number(n, ..) => n.to_int64()
-    String(s) => try @string.parse_int64(s) catch { _ => 0L }
+    String(s) => @string.parse_int64(s) catch { _ => 0L }
     _ => 0L
   }
 }
@@ -107,9 +109,11 @@ pub fn Benchmark::parse(id : String, toml : String) -> Benchmark raise {
   guard @toml.parse(toml) is TomlTable(t) else {
     fail("benchmark.toml: expected a table")
   }
-  let s = (k : String) => match t.get(k) {
-    Some(TomlString(v)) => v
-    _ => ""
+  let s = (k : String) => {
+    match t.get(k) {
+      Some(TomlString(v)) => v
+      _ => ""
+    }
   }
   let task_count = match t.get("task_count") {
     Some(TomlInteger(n)) => n.to_int()
@@ -224,7 +228,10 @@ pub fn Run::parse(run_json : String, trials : Array[Trial]) -> Run raise {
 ///|
 pub fn Post::parse(file_name : String, text : String) -> Post {
   let (m, body) = split_front_matter(text)
-  let slug = file_name.strip_suffix(".md").map(s => s.to_owned()).unwrap_or(file_name)
+  let slug = file_name
+    .strip_suffix(".md")
+    .map(s => s.to_owned())
+    .unwrap_or(file_name)
   {
     slug,
     title: m.get("title").unwrap_or(slug),

@@ -13,7 +13,7 @@ async fn read_opt(path : String) -> String? {
 }
 
 ///|
-async fn load_trials(dir : String) -> Array[@model.Trial] raise {
+async fn load_trials(dir : String) -> Array[@model.Trial] {
   let out = []
   guard @fs.exists(dir) else { return out }
   for id in @fs.readdir(dir, sort=true) {
@@ -33,7 +33,7 @@ async fn load_trials(dir : String) -> Array[@model.Trial] raise {
 ///|
 /// Reads a submissions checkout (`data`) and blog directory into a `Site`.
 /// Agents referenced by a run but lacking a README become stubs.
-pub async fn load_site(data : String, blog : String) -> @model.Site raise {
+pub async fn load_site(data : String, blog : String) -> @model.Site {
   let benchmarks = []
   if @fs.exists(data + "/benchmarks") {
     for id in @fs.readdir(data + "/benchmarks", sort=true) {
@@ -89,5 +89,5 @@ pub async fn load_site(data : String, blog : String) -> @model.Site raise {
     }
   }
   posts.sort_by(fn(a, b) { b.date.compare(a.date) })
-  { benchmarks, agents, runs, posts }
+  { benchmarks, agents, runs, posts, }
 }

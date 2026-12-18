@@ -66,7 +66,7 @@ test "run parse and partial" {
     task_count: 3,
   }
   inspect(run.is_partial(b3), content="true")
-  inspect(run.is_partial({ ..b3, task_count: 2 }), content="false")
+  inspect(run.is_partial({ ..b3, task_count: 2, }), content="false")
   inspect(run.pass_rate(), content="0.5")
   let j1 = j.replace(old="\"version\":2", new="\"version\":1")
   let rejected = try {
@@ -87,7 +87,9 @@ test "run parse and partial" {
 
 ///|
 test "benchmark parse" {
-  let b = @model.Benchmark::parse("swe-agi-v4", "name = \"SWE-AGI v4\"\ntask_count = 22\n")
+  let b = @model.Benchmark::parse(
+    "swe-agi-v4", "name = \"SWE-AGI v4\"\ntask_count = 22\n",
+  )
   inspect(b.name, content="SWE-AGI v4")
   inspect(b.task_count, content="22")
   inspect(b.homepage, content="")
@@ -101,8 +103,7 @@ test "agent and post parse" {
   inspect(a.stub, content="false")
   inspect(@model.Agent::parse("y", "plain").name, content="y")
   let p = @model.Post::parse(
-    "2026-12-17-hello.md",
-    "---\ntitle: Hi\ndate: 2026-12-17\nsummary: S\n---\nBody",
+    "2026-12-17-hello.md", "---\ntitle: Hi\ndate: 2026-12-17\nsummary: S\n---\nBody",
   )
   inspect(p.slug, content="2026-12-17-hello")
   inspect(p.title, content="Hi")

@@ -4,7 +4,7 @@ pub(all) struct Benchmark {
   name : String
   description : String
   homepage : String
-  task_count : Int
+  task_count : Int32
 }
 
 ///|
@@ -30,7 +30,7 @@ pub(all) struct Trial {
   id : String
   task : String
   reason : String
-  steps : Int
+  steps : Int32
   passed : Bool
   reward : Double
   elapsed_ms : Int64
@@ -41,12 +41,12 @@ pub(all) struct Trial {
 
 ///|
 pub(all) struct RunConfig {
-  samples : Int
-  steps : Int
-  timeout : Int
+  samples : Int32
+  steps : Int32
+  timeout : Int32
   network : Bool
   inference_only : Bool
-  concurrency : Int
+  concurrency : Int32
   forward : Array[String]
   dataset : String
 }
