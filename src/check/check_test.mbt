@@ -86,3 +86,28 @@ async test "unsafe ids and bad revision" {
   assert_true(has_error(errs, "stray"))
   assert_true(has_error(errs, "revision"))
 }
+
+///|
+async test "git metadata at top level is allowed" {
+  let d = fresh_copy("git")
+  @process.run("mkdir", ["-p", d + "/.git"]) |> ignore
+  @fs.write_file(d + "/.git/HEAD", "ref: refs/heads/main\n")
+  @fs.write_file(d + "/.gitignore", "x\n")
+  @fs.write_file(d + "/.gitattributes", "x\n")
+  assert_eq(@check.check_data(d).length(), 1)
+}
+
+///|
+async test "io error is reported with its path and others survive" {
+  let d = fresh_copy("ioerr")
+  let r = d + "/runs/1797342012302-eab2-openseek"
+  @process.run("rm", [r + "/run.json"]) |> ignore
+  @process.run("mkdir", [r + "/run.json"]) |> ignore
+  let t = d + "/runs/1797300000000-aa11-ghostagent/trials/mh-3/result.json"
+  @process.run("rm", [t]) |> ignore
+  @process.run("mkdir", [t]) |> ignore
+  let errs = @check.check_data(d)
+  assert_true(has_error(errs, "runs/1797342012302-eab2-openseek/run.json"))
+  assert_true(has_error(errs, "trials/mh-3/result.json"))
+  assert_true(has_error(errs, "agents/ghostagent/README.md"))
+}

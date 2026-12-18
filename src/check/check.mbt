@@ -5,7 +5,8 @@ let allowed_benchmarks : Array[String] = [
 
 ///|
 let allowed_top : Array[String] = [
-  "benchmarks", "agents", "runs", ".github", "README.md",
+  "benchmarks", "agents", "runs", ".github", ".git", ".gitignore", ".gitattributes",
+  "README.md",
 ]
 
 ///|
@@ -113,7 +114,9 @@ pub async fn check_data(data : String) -> Array[String] {
   }
   if is_dir(data + "/runs") {
     for id in @fs.readdir(data + "/runs", sort=true) {
-      check_run(data, id, benchmarks, errs)
+      check_run(data, id, benchmarks, errs) catch {
+        e => errs.push("runs/\{id}: \{e}")
+      }
     }
   }
   errs
@@ -163,7 +166,9 @@ async fn check_run(
         continue
       }
       trial_ids.push(t)
-      check_trial(data, trel, errs)
+      check_trial(data, trel, errs) catch {
+        e => errs.push("\{trel}: \{e}")
+      }
     }
   }
   match run.trajectories {
@@ -210,8 +215,16 @@ async fn check_trial(
     let frel = "\{trel}/\{f}"
     if !trial_files.contains(f) {
       errs.push("\{frel}: unexpected file")
-    } else if @fs.file_size(dir + "/" + f) > MAX_FILE_BYTES {
-      errs.push("\{frel}: larger than 1 MiB")
+    } else {
+      let size = @fs.file_size(dir + "/" + f) catch {
+        e => {
+          errs.push("\{frel}: \{e}")
+          0L
+        }
+      }
+      if size > MAX_FILE_BYTES {
+        errs.push("\{frel}: larger than 1 MiB")
+      }
     }
   }
   guard @fs.exists(dir + "/result.json") else {
