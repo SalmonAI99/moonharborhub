@@ -48,3 +48,18 @@ test "unsafe link" {
   assert_false(@markdown.render("[x](data:text/html,hi)").contains("href"))
   assert_false(@markdown.render("[x](JaVaScRiPt:1)").contains("href"))
 }
+
+///|
+test "escaping paths" {
+  let a = @markdown.render("```\"><script>\nx\n```")
+  assert_false(a.contains("<script"))
+  assert_true(a.contains("&quot;"))
+  assert_true(@markdown.render("[<b>](x)").contains("&lt;b&gt;"))
+  assert_false(@markdown.render("[<b>](x)").contains("<b>"))
+  assert_eq(@markdown.render("`<i>`"), "<p><code>&lt;i&gt;</code></p>\n")
+  assert_false(@markdown.render("[x](/\\evil.com)").contains("href"))
+  assert_eq(
+    @markdown.render("```sh extra\nx\n```"),
+    "<pre><code class=\"language-sh\">x\n</code></pre>\n",
+  )
+}

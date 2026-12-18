@@ -57,6 +57,11 @@ fn safe_url(url : String) -> Bool {
   if u.has_prefix("//") {
     return false
   }
+  for c in u {
+    if c == '\\' {
+      return false
+    }
+  }
   if u.has_prefix("./") || u.has_prefix("../") {
     return true
   }
@@ -174,7 +179,11 @@ pub fn render(md : String) -> String {
     if line.trim().to_owned() == "" {
       i += 1
     } else if line.has_prefix("```") {
-      let lang = line[3:].trim().to_owned()
+      let info = line[3:].trim().to_owned()
+      let lang = match info.split(" ").next() {
+        Some(w) => w.to_owned()
+        None => ""
+      }
       i += 1
       let body = StringBuilder()
       while i < n && !lines[i].has_prefix("```") {
