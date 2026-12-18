@@ -4,7 +4,7 @@ test "front matter" {
     "---\nname: OpenSeek\nrepo: https://x\n---\nHi",
   )
   inspect(m.get("name"), content="Some(OpenSeek)")
-  inspect(m.get("repo"), content="Some(https://x)")
+  assert_eq(m.get("repo"), Some("https://x"))
   inspect(body, content="Hi")
   let (m2, b2) = @model.split_front_matter("no block")
   inspect(m2.length(), content="0")
@@ -81,7 +81,7 @@ test "run parse and partial" {
     new="\"trajectories\":{\"dataset\":\"o/n\",\"revision\":\"abc\",\"trials\":[\"x\"]}",
   )
   let r2 = @model.Run::parse(jt, [])
-  inspect(r2.trajectories.unwrap().trials, content="[x]")
+  assert_eq(r2.trajectories.unwrap().trials, ["x"])
   inspect(r2.pass_rate(), content="0")
 }
 
