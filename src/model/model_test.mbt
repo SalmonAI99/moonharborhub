@@ -3,7 +3,7 @@ test "front matter" {
   let (m, body) = @model.split_front_matter(
     "---\nname: OpenSeek\nrepo: https://x\n---\nHi",
   )
-  inspect(m.get("name"), content="Some(OpenSeek)")
+  assert_eq(m.get("name"), Some("OpenSeek"))
   assert_eq(m.get("repo"), Some("https://x"))
   inspect(body, content="Hi")
   let (m2, b2) = @model.split_front_matter("no block")
@@ -55,7 +55,7 @@ test "run parse and partial" {
     #|{"version":2,"id":"r1","benchmark":"b","agent":"a","agent_name":"a:1","agent_version":"1","agent_image":"sha","model":"m","created_ms":1797342012302,"job":"j","tasks":["a","b","b"],"config":{"samples":1,"steps":20,"timeout":120,"network":false,"inference_only":true,"concurrency":2,"forward":["K"],"dataset":"d"},"trajectories":null}
   let run = @model.Run::parse(j, [mk_trial("x", true), mk_trial("y", false)])
   inspect(run.created_ms, content="1797342012302")
-  inspect(run.config.forward, content="[K]")
+  assert_eq(run.config.forward, ["K"])
   inspect(run.config.inference_only, content="true")
   inspect(run.trajectories is None, content="true")
   let b3 : @model.Benchmark = {
