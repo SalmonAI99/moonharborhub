@@ -2,7 +2,7 @@
 fn blog_index(site : @model.Site) -> String {
   let sb = StringBuilder()
   sb.write_string("<h1>Blog</h1>\n")
-  sb.write_string(post_list(site.posts, "../"))
+  sb.write_string(post_list(sort_posts(site.posts), "../"))
   layout("Blog", 1, sb.to_string())
 }
 

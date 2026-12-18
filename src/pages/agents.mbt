@@ -44,7 +44,7 @@ fn agent_page(site : @model.Site, a : @model.Agent) -> String {
       "<table class=\"runs\">\n<thead><tr><th>Version</th><th>Model</th><th>Pass rate</th><th>Status</th><th>Date</th><th>Run</th></tr></thead>\n<tbody>\n",
     )
     for r in runs {
-      let status = if r.is_partial(b) { "partial" } else { "ranked" }
+      let status = if r.is_partial(b) { partial_label(r, b) } else { "ranked" }
       sb.write_string(
         "<tr><td>\{esc(r.agent_version)}</td><td>\{esc(r.model)}</td><td>\{fmt_pct(r.pass_rate())}</td><td>\{status}</td><td>\{fmt_date(r.created_ms)}</td><td><a href=\"\{run_href(root, r)}\">run</a></td></tr>\n",
       )

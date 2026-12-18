@@ -155,3 +155,26 @@ fn run_href(root : String, r : @model.Run) -> String {
 fn agent_href(root : String, id : String) -> String {
   "\{root}agents/\{esc(id)}/index.html"
 }
+
+///|
+fn partial_label(r : @model.Run, b : @model.Benchmark) -> String {
+  let seen : Map[String, Bool] = Map([])
+  for t in r.tasks {
+    seen[t] = true
+  }
+  "partial (\{seen.length()}/\{b.task_count} tasks)"
+}
+
+///|
+/// Newest first by date (stable).
+fn sort_posts(posts : Array[@model.Post]) -> Array[@model.Post] {
+  let out : Array[@model.Post] = []
+  for p in posts {
+    let mut i = out.length()
+    while i > 0 && p.date > out[i - 1].date {
+      i -= 1
+    }
+    out.insert(i, p)
+  }
+  out
+}

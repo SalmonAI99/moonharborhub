@@ -51,18 +51,11 @@ fn benchmark_page(site : @model.Site, b : @model.Benchmark) -> String {
   sb.write_string("<h2>Leaderboard</h2>\n")
   sb.write_string(run_rows(site, sort_runs(ranked), fn(_) { None }, root))
   sb.write_string("<h2>Partial runs</h2>\n")
-  let n = b.task_count
   sb.write_string(
     run_rows(
       site,
       sort_runs(partial),
-      fn(r) {
-        let seen : Map[String, Bool] = Map([])
-        for t in r.tasks {
-          seen[t] = true
-        }
-        Some("partial (\{seen.length()}/\{n} tasks)")
-      },
+      fn(r) { Some(partial_label(r, b)) },
       root,
     ),
   )

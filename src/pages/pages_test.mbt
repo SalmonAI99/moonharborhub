@@ -240,3 +240,38 @@ test "trajectory url" {
   assert_true(no.contains("No trajectory recorded"))
   assert_false(no.contains("data-src"))
 }
+
+///|
+test "agent page partial label" {
+  let h = page(
+    @pages.render_site(fixture(), Local),
+    "agents/openseek/index.html",
+  )
+  assert_true(h.contains("partial (1/22 tasks)"))
+}
+
+///|
+test "blog newest first" {
+  let s = fixture()
+  let site : @model.Site = {
+    ..s,
+    posts: [
+      {
+        slug: "old",
+        title: "Old",
+        date: "2026-01-01",
+        summary: "",
+        body_md: "",
+      },
+      {
+        slug: "new",
+        title: "New",
+        date: "2026-06-01",
+        summary: "",
+        body_md: "",
+      },
+    ],
+  }
+  let h = page(@pages.render_site(site, Local), "blog/index.html")
+  assert_true(h.find("blog/new/").unwrap() < h.find("blog/old/").unwrap())
+}

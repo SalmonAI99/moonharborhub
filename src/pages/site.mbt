@@ -40,14 +40,7 @@ fn home_page(site : @model.Site) -> String {
     )
   }
   sb.write_string("</ul>\n<h2>Latest posts</h2>\n")
-  let posts : Array[@model.Post] = []
-  for p in site.posts {
-    let mut i = posts.length()
-    while i > 0 && p.date > posts[i - 1].date {
-      i -= 1
-    }
-    posts.insert(i, p)
-  }
+  let posts = sort_posts(site.posts)
   sb.write_string(
     post_list(
       posts[:if posts.length() < 3 { posts.length() } else { 3 }].to_owned(),
