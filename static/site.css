@@ -1,0 +1,30 @@
+:root { color-scheme: light dark; --bg:#fff; --fg:#1b1f24; --muted:#656d76; --line:#d8dee4; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:var(--accent); }
+header { border-bottom:1px solid var(--line); background:var(--card); }
+nav { max-width:64rem; margin:0 auto; padding:.75rem 1rem; display:flex; gap:1.25rem; flex-wrap:wrap; }
+nav a { text-decoration:none; font-weight:600; }
+nav a:hover { text-decoration:underline; }
+main { max-width:64rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1,h2,h3 { line-height:1.25; }
+.hero { padding:1.5rem 0; }
+.muted, .date { color:var(--muted); }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(16rem,1fr)); gap:1rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem; }
+.card h3 { margin-top:0; }
+table { border-collapse:collapse; width:100%; margin:1rem 0; display:block; overflow-x:auto; }
+th,td { border:1px solid var(--line); padding:.4rem .7rem; text-align:left; white-space:nowrap; }
+th { background:var(--card); }
+tbody tr:nth-child(even) { background:var(--card); }
+code,pre { font:.875em ui-monospace,SFMono-Regular,Menlo,monospace; }
+code { background:var(--card); padding:.1em .3em; border-radius:4px; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:.75rem; overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+pre code { background:none; padding:0; }
+.posts { list-style:none; padding:0; }
+.posts li { padding:.4rem 0; border-bottom:1px solid var(--line); }
+.trajectory details { border:1px solid var(--line); border-radius:6px; margin:.5rem 0; padding:.25rem .75rem; }
+.trajectory summary { cursor:pointer; padding:.35rem 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,Menlo,monospace; font-size:.875rem; }
+.trajectory .tool-call { border-left:3px solid var(--accent); }
+.trajectory .observation { border-left:3px solid var(--muted); max-height:30rem; overflow:auto; }
