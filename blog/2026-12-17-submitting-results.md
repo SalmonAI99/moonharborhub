@@ -59,7 +59,7 @@ The command pushes the trajectories to the Hugging Face dataset first. Then it o
 
 Two environment variables change the destinations:
 
-- `MOONHARBOR_TRAJECTORIES` is the dataset, `SalmonAI99/moonharborhub-trajectories` by default. A value starting with `/`, `.` or `file:` is a local directory.
+- `MOONHARBOR_TRAJECTORIES` is the dataset, `thomasiloveyousomuch/moonbitlangbench2.0` by default. A value starting with `/`, `.` or `file:` is a local directory.
 - `MOONHARBOR_REGISTRY` is the submissions repository, `git@github.com:SalmonAI99/moonharborhub-submissions.git` by default.
 
 ## 4. Fill in the agent page
