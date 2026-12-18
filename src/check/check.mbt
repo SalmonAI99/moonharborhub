@@ -64,6 +64,21 @@ async fn is_dir(p : String) -> Bool {
 }
 
 ///|
+/// Sorted directory listing; a failure becomes a path-named error.
+async fn list_dir(
+  path : String,
+  rel : String,
+  errs : Array[String],
+) -> Array[String] {
+  @fs.readdir(path, sort=true) catch {
+    e => {
+      errs.push("\{rel}: \{e}")
+      []
+    }
+  }
+}
+
+///|
 async fn read_text(p : String) -> String {
   @fs.read_file(p).text()
 }
@@ -74,14 +89,14 @@ async fn read_text(p : String) -> String {
 pub async fn check_data(data : String) -> Array[String] {
   let errs : Array[String] = []
   guard is_dir(data) else { return ["\{data}: not a directory"] }
-  for name in @fs.readdir(data, sort=true) {
+  for name in list_dir(data, ".", errs) {
     if !allowed_top.contains(name) {
       errs.push("\{name}: unexpected top-level entry")
     }
   }
   let benchmarks : Array[String] = []
   if is_dir(data + "/benchmarks") {
-    for id in @fs.readdir(data + "/benchmarks", sort=true) {
+    for id in list_dir(data + "/benchmarks", "benchmarks", errs) {
       let rel = "benchmarks/\{id}"
       if !safe_id(id) {
         errs.push("\{rel}: unsafe id")
@@ -106,14 +121,14 @@ pub async fn check_data(data : String) -> Array[String] {
     }
   }
   if is_dir(data + "/agents") {
-    for id in @fs.readdir(data + "/agents", sort=true) {
+    for id in list_dir(data + "/agents", "agents", errs) {
       if !safe_id(id) {
         errs.push("agents/\{id}: unsafe id")
       }
     }
   }
   if is_dir(data + "/runs") {
-    for id in @fs.readdir(data + "/runs", sort=true) {
+    for id in list_dir(data + "/runs", "runs", errs) {
       check_run(data, id, benchmarks, errs) catch {
         e => errs.push("runs/\{id}: \{e}")
       }
@@ -159,7 +174,7 @@ async fn check_run(
   let trial_ids : Array[String] = []
   let tdir = data + "/" + rel + "/trials"
   if is_dir(tdir) {
-    for t in @fs.readdir(tdir, sort=true) {
+    for t in list_dir(tdir, "\{rel}/trials", errs) {
       let trel = "\{rel}/trials/\{t}"
       if !safe_id(t) {
         errs.push("\{trel}: unsafe id")
@@ -211,7 +226,7 @@ async fn check_trial(
     errs.push("\{trel}: not a directory")
     return
   }
-  for f in @fs.readdir(dir, sort=true) {
+  for f in list_dir(dir, trel, errs) {
     let frel = "\{trel}/\{f}"
     if !trial_files.contains(f) {
       errs.push("\{frel}: unexpected file")
@@ -232,9 +247,18 @@ async fn check_trial(
     return
   }
   let read = (f : String) => {
-    if @fs.exists(dir + "/" + f) &&
-      @fs.file_size(dir + "/" + f) <= MAX_FILE_BYTES {
-      Some(read_text(dir + "/" + f))
+    let p = dir + "/" + f
+    if @fs.exists(p) {
+      let text = try {
+        guard @fs.file_size(p) <= MAX_FILE_BYTES else { None }
+        Some(read_text(p))
+      } catch {
+        e => {
+          errs.push("\{trel}/\{f}: \{e}")
+          None
+        }
+      }
+      text
     } else {
       None
     }

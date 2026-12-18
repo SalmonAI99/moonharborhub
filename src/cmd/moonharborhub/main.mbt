@@ -54,6 +54,14 @@ async fn build(args : ArrayView[String]) -> Unit raise {
   let out = require(o, "out")
   let blog = o.get("blog").unwrap_or("blog")
   let static_dir = o.get("static").unwrap_or("static")
+  let cwd = @env.current_dir().unwrap_or(".")
+  let inputs = [("--data", data), ("--static", static_dir), ("--blog", blog)]
+  if o.get("trajectories") is Some(t) {
+    inputs.push(("--trajectories", t))
+  }
+  if find_conflict(out, inputs, cwd) is Some((name, p)) {
+    fail("refusing to replace --out \{out}: it is or contains \{name} (\{p})")
+  }
   let site = @load.load_site(data, blog)
   let source = if o.get("trajectories") is Some(_) {
     @pages.TrajectorySource::Local

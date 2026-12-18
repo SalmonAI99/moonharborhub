@@ -103,11 +103,21 @@ async test "io error is reported with its path and others survive" {
   let r = d + "/runs/1797342012302-eab2-openseek"
   @process.run("rm", [r + "/run.json"]) |> ignore
   @process.run("mkdir", [r + "/run.json"]) |> ignore
-  let t = d + "/runs/1797300000000-aa11-ghostagent/trials/mh-3/result.json"
-  @process.run("rm", [t]) |> ignore
-  @process.run("mkdir", [t]) |> ignore
+  let g = d + "/runs/1797300000000-aa11-ghostagent/trials"
+  @process.run("rm", [g + "/mh-3/result.json"]) |> ignore
+  @process.run("mkdir", [g + "/mh-3/result.json"]) |> ignore
+  // A second bad trial after the I/O failure must still be reported.
+  @process.run("mkdir", ["-p", g + "/zz"]) |> ignore
+  @fs.write_file(g + "/zz/agent.stdout", "x")
   let errs = @check.check_data(d)
-  assert_true(has_error(errs, "runs/1797342012302-eab2-openseek/run.json"))
-  assert_true(has_error(errs, "trials/mh-3/result.json"))
+  assert_true(has_error(errs, "runs/1797342012302-eab2-openseek/run.json: "))
+  assert_true(
+    has_error(
+      errs, "runs/1797300000000-aa11-ghostagent/trials/mh-3/result.json: ",
+    ),
+  )
+  assert_true(
+    has_error(errs, "runs/1797300000000-aa11-ghostagent/trials/zz/agent.stdout"),
+  )
   assert_true(has_error(errs, "agents/ghostagent/README.md"))
 }
