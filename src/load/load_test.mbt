@@ -20,3 +20,23 @@ async test "load fixture" {
   let none = @load.load_site("testdata/submissions", "testdata/nope")
   assert_eq(none.posts.length(), 0)
 }
+
+///|
+async test "symbolic links are skipped" {
+  let d = "_build/load_test/symlinks"
+  @process.run("rm", ["-rf", d]) |> ignore
+  @process.run("mkdir", ["-p", "_build/load_test"]) |> ignore
+  @process.run("cp", ["-R", "testdata/submissions", d]) |> ignore
+  let run = d + "/runs/1797342012302-eab2-openseek"
+  let t = run + "/trials/mh-1"
+  @fs.write_file(d + "/outside.md", "OUTSIDE")
+  @process.run("rm", [t + "/instruction.md"]) |> ignore
+  @process.run("ln", ["-s", "../../../../outside.md", t + "/instruction.md"])
+  |> ignore
+  @process.run("ln", ["-s", "mh-1", run + "/trials/mh-9"]) |> ignore
+  @process.run("ln", ["-s", "openseek", d + "/agents/linked"]) |> ignore
+  let site = @load.load_site(d, "testdata/blog")
+  assert_eq(site.runs[0].trials.length(), 2)
+  assert_false(site.runs[0].trials[0].instruction.contains("OUTSIDE"))
+  assert_false(site.agents.iter().any(a => a.id == "linked"))
+}

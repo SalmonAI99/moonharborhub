@@ -45,9 +45,8 @@ What is never published:
 - the workspaces and `model.patch`
 - the raw agent output, `agent.stdout` and `agent.stderr`
 - the raw `trajectory.jsonl`
-- secrets
 
-Forwarded environment variables are recorded by name only. Task paths are reduced to the task folder name, and your home folder is written as `~`. A trajectory larger than 8 MiB is skipped, and the upload notes it.
+Forwarded environment variables are recorded by name only. If the value of a forwarded variable or of `HF_TOKEN` (8 characters or longer) appears in a packaged file, it is replaced with `<redacted:NAME>`. Other secrets the agent printed, such as a key it read from a file, may not be detected, so review the `--dry-run` output before you upload. Task paths are reduced to the task folder name, and your home folder is written as `~`. A trajectory larger than 8 MiB is skipped, and the upload notes it. A result, test or instruction file larger than 1 MiB stops the upload before anything is sent.
 
 ## 3. Upload
 

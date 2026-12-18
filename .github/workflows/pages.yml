@@ -28,6 +28,8 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: moon update
+      - name: Check submissions
+        run: moon run --release src/cmd/moonharborhub -- check --data data
       - run: moon run --release src/cmd/moonharborhub -- build --data data --out _site --blog blog
       - uses: actions/upload-pages-artifact@v3
         with:

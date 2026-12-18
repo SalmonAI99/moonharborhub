@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonharborhub/pages"
+
+import {
+  "moonharborhub/model",
+}
+
+// Values
+pub fn render_site(@model.Site, TrajectorySource) -> Array[(String, String)]
+
+// Errors
+
+// Types and methods
+pub(all) enum TrajectorySource {
+  HuggingFace
+  Local
+}
+
+// Type aliases
+
+// Traits

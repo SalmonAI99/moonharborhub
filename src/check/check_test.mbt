@@ -121,3 +121,85 @@ async test "io error is reported with its path and others survive" {
   )
   assert_true(has_error(errs, "agents/ghostagent/README.md"))
 }
+
+///|
+async test "symlinked trial file is rejected and not read" {
+  let d = fresh_copy("symlink")
+  let t = d + "/runs/1797342012302-eab2-openseek/trials/mh-1"
+  @process.run("rm", [t + "/instruction.md"]) |> ignore
+  @fs.write_file(d + "/secret.txt", "x")
+  @process.run("ln", ["-s", "../../../../secret.txt", t + "/instruction.md"])
+  |> ignore
+  let errs = @check.check_data(d)
+  assert_true(
+    has_error(
+      errs, "runs/1797342012302-eab2-openseek/trials/mh-1/instruction.md: symbolic links are not allowed",
+    ),
+    msg=errs.join("\n"),
+  )
+}
+
+///|
+async test "symlinks are rejected wherever check walks" {
+  let d = fresh_copy("symlinks")
+  let run = d + "/runs/1797342012302-eab2-openseek"
+  // A symlinked result.json is reported, never read.
+  @process.run("rm", [run + "/trials/mh-2/result.json"]) |> ignore
+  @process.run("ln", ["-s", "/etc/hosts", run + "/trials/mh-2/result.json"])
+  |> ignore
+  // A whole trial folder, a run.json, an agent page and a benchmark folder.
+  @process.run("ln", ["-s", "mh-1", run + "/trials/mh-9"]) |> ignore
+  let g = d + "/runs/1797300000000-aa11-ghostagent"
+  @process.run("mv", [g + "/run.json", g + "/real.json"]) |> ignore
+  @process.run("ln", ["-s", "real.json", g + "/run.json"]) |> ignore
+  @process.run("ln", ["-s", "/etc/hosts", d + "/agents/openseek/extra.md"])
+  |> ignore
+  @process.run("ln", ["-s", "terminal-bench", d + "/benchmarks/programbench"])
+  |> ignore
+  @process.run("ln", ["-s", "runs", d + "/README.md"]) |> ignore
+  let errs = @check.check_data(d)
+  let msg = errs.join("\n")
+  for needle in [
+    "runs/1797342012302-eab2-openseek/trials/mh-2/result.json: symbolic links",
+    "runs/1797342012302-eab2-openseek/trials/mh-9: symbolic links",
+    "runs/1797300000000-aa11-ghostagent/run.json: symbolic links",
+    "agents/openseek/extra.md: symbolic links", "benchmarks/programbench: symbolic links",
+    "README.md: symbolic links",
+  ] {
+    assert_true(has_error(errs, needle), msg=needle + " in " + msg)
+  }
+  // Each link is reported once.
+  assert_eq(
+    errs.filter(e => e.contains("ghostagent/run.json")).length(),
+    1,
+    msg~,
+  )
+}
+
+///|
+async test "named pipe in a trial is rejected" {
+  let d = fresh_copy("fifo")
+  let t = d + "/runs/1797342012302-eab2-openseek/trials/mh-1"
+  @process.run("rm", [t + "/instruction.md"]) |> ignore
+  @process.run("mkfifo", [t + "/instruction.md"]) |> ignore
+  let errs = @check.check_data(d)
+  assert_true(
+    has_error(errs, "trials/mh-1/instruction.md: not a regular file"),
+    msg=errs.join("\n"),
+  )
+}
+
+///|
+async test "trial id must equal folder" {
+  let d = fresh_copy("trialid")
+  let p = d + "/runs/1797342012302-eab2-openseek/trials/mh-1/result.json"
+  let t = @fs.read_file(p).text()
+  @fs.write_file(p, t.replace_all(old="\"id\":\"mh-1\"", new="\"id\":\"mh-7\""))
+  let errs = @check.check_data(d)
+  assert_true(
+    has_error(
+      errs, "trials/mh-1/result.json: id \"mh-7\" does not match folder \"mh-1\"",
+    ),
+    msg=errs.join("\n"),
+  )
+}
