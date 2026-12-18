@@ -43,32 +43,49 @@
     return root;
   }
 
-  function load() {
-    var sec = document.getElementById("trajectory");
+  function safeHref(url, doc) {
+    try {
+      var base = doc.baseURI || (typeof location !== "undefined" ? location.href : undefined);
+      var u = new URL(url, base);
+      return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
+    } catch (e) { return null; }
+  }
+
+  function loadInto(sec, fetchFn, doc) {
     var url = sec && sec.getAttribute("data-src");
-    if (!url) return;
+    if (!url) return Promise.resolve();
     function fail(reason) {
       sec.textContent = "Could not load trajectory (" + reason + "). ";
-      var a = document.createElement("a");
-      a.href = url;
-      a.rel = "noopener";
-      a.textContent = url;
-      sec.appendChild(a);
+      var href = safeHref(url, doc);
+      if (href) {
+        var a = doc.createElement("a");
+        a.href = href;
+        a.rel = "noopener";
+        a.textContent = url;
+        sec.appendChild(a);
+      } else {
+        sec.appendChild(doc.createElement("span")).textContent = url;
+      }
     }
-    fetch(url)
+    return Promise.resolve()
+      .then(function () { return fetchFn(url); })
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       })
       .then(function (j) {
-        var out = renderTrajectory(j, document);
+        var out = renderTrajectory(j, doc);
         sec.textContent = "";
         sec.appendChild(out);
       })
       .catch(function (e) { fail(e && e.message ? e.message : String(e)); });
   }
 
-  if (typeof module !== "undefined" && module.exports) module.exports = { renderTrajectory: renderTrajectory };
+  function load() {
+    loadInto(document.getElementById("trajectory"), function (u) { return fetch(u); }, document);
+  }
+
+  if (typeof module !== "undefined" && module.exports) module.exports = { renderTrajectory: renderTrajectory, loadInto: loadInto };
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
     else load();

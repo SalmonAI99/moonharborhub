@@ -35,3 +35,48 @@ test("missing fields tolerated", () => {
   const r = renderTrajectory({ steps: [{ step_id: 3 }, { source: "agent", tool_calls: [{ function_name: "f", arguments: "raw" }] }] }, doc);
   assert.equal(r.all().filter((e) => e.tagName === "DETAILS").length, 2);
 });
+
+const { loadInto } = createRequire(import.meta.url)("./trajectory.js");
+function section(src) {
+  const s = new El("section");
+  s.getAttribute = () => src;
+  s.appendChild = (c) => { s.children.push(c); return c; };
+  return s;
+}
+const ldoc = { baseURI: "http://localhost/runs/x/index.html", createElement: (t) => new El(t) };
+const links = (s) => s.all().filter((e) => e.tagName === "A");
+
+test("HTTP 404 shows error and link", async () => {
+  const s = section("https://example.com/t.json");
+  await loadInto(s, async () => ({ ok: false, status: 404 }), ldoc);
+  assert.ok(s.textContent.startsWith("Could not load trajectory"));
+  assert.match(s.textContent, /404/);
+  assert.equal(links(s)[0].href, "https://example.com/t.json");
+});
+
+test("invalid JSON shows error and link", async () => {
+  const s = section("../t.json");
+  await loadInto(s, async () => ({ ok: true, json: async () => { throw new Error("bad json"); } }), ldoc);
+  assert.ok(s.textContent.startsWith("Could not load trajectory"));
+  assert.equal(links(s)[0].href, "http://localhost/runs/t.json");
+});
+
+test("javascript: url never becomes href", async () => {
+  const s = section("javascript:alert(1)");
+  await loadInto(s, async () => { throw new Error("nope"); }, ldoc);
+  assert.ok(s.textContent.startsWith("Could not load trajectory"));
+  assert.equal(links(s).length, 0);
+  assert.ok(s.all().every((e) => e.href === undefined));
+});
+
+test("synchronous fetch throw is handled", async () => {
+  const s = section("https://example.com/t.json");
+  await loadInto(s, () => { throw new Error("sync"); }, ldoc);
+  assert.match(s.textContent, /sync/);
+});
+
+test("success renders steps", async () => {
+  const s = section("https://example.com/t.json");
+  await loadInto(s, async () => ({ ok: true, json: async () => ({ steps: [{ step_id: 1, source: "user", message: "a" }] }) }), ldoc);
+  assert.equal(s.all().filter((e) => e.tagName === "DETAILS").length, 1);
+});
